@@ -16,7 +16,12 @@
 <meta name="twitter:image" content="https://prattfamilyreunion.web.app/share.jpg">
 <meta name="theme-color" content="#F4EDDD">
 <link rel="icon" type="image/jpeg" href="share.jpg">
-<link rel="apple-touch-icon" href="share.jpg">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pratt Reunion">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:wght@600;700&family=Yellowtail&family=Work+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1214,6 +1219,42 @@
     .need-help { left: 10px; padding: 9px 11px; font-size: 0.92rem; }
   }
 
+
+  /* Music player: hidden (real size, for preload/playback) except the
+     brief tap-play prompt if the browser blocks autoplay */
+  .music-player { position: fixed; right: 14px; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 91; width: min(240px, calc(100vw - 28px)); background: var(--ink); color: #fff; border-radius: 14px; padding: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+  .music-player[hidden] { display: block; visibility: hidden; opacity: 0; pointer-events: none; }
+  .music-player-frame > div { position: absolute; inset: 0; }
+  .music-player-frame > div[hidden] { display: block; visibility: hidden; opacity: 0; pointer-events: none; }
+  .music-player-frame iframe { width: 100%; height: 100%; }
+  .music-player-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 4px 8px; font-weight: 700; font-size: 0.92rem; }
+  .music-player-head button { min-width: 44px; min-height: 44px; border: none; border-radius: 999px; background: rgba(255,255,255,0.14); color: #fff; font-size: 1rem; cursor: pointer; }
+  .music-player-frame { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; overflow: hidden; }
+  .music-player-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  /* Photo wall cap meter + multi preview */
+  .photo-meter { margin: 10px 0 12px; font-weight: 700; line-height: 1.45; }
+  .photo-meter-bar { height: 10px; border-radius: 999px; background: rgba(33,28,20,0.12); overflow: hidden; margin: 8px 0 4px; }
+  .photo-meter-bar span { display: block; height: 100%; width: 0%; background: var(--gold); border-radius: 999px; }
+  .photo-preview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .photo-preview-card { position: relative; }
+  .photo-preview-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; display: block; background: #111; }
+  .photo-preview-card .size-note { font-size: 0.78rem; margin-top: 4px; line-height: 1.3; }
+  .photo-preview-card .remove-photo-btn { position: absolute; top: 4px; right: 4px; min-width: 44px; min-height: 44px; border: none; border-radius: 999px; background: rgba(0,0,0,0.72); color: #fff; font-size: 1rem; cursor: pointer; }
+  .photo-preview-card.failed img { outline: 3px solid #b3261e; }
+
+  /* ---------- Add to Home Screen ---------- */
+  .install-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 56px; text-align: left; background: var(--rose); color: #fff; border: none; border-radius: var(--radius); padding: 14px 16px; cursor: pointer; margin-top: 14px; }
+  .install-btn:active { opacity: 0.9; }
+  .install-btn-title { font-size: 1.1rem; font-weight: 800; }
+  .install-btn-sub { font-size: 0.95rem; opacity: 0.92; }
+  .menu-panel .install-btn { grid-column: 1 / -1; margin-top: 4px; }
+  .install-modal-overlay { position: fixed; inset: 0; background: rgba(33,28,20,0.55); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 200; }
+  .install-modal-overlay.open { display: flex; }
+  .install-modal { background: #fff; color: var(--ink); border-radius: 12px; max-width: 420px; width: 100%; padding: 24px; box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+  .install-modal h3 { font-size: 1.3rem; margin-bottom: 12px; }
+  .install-modal ol { margin: 0 0 18px; padding-left: 26px; font-size: 1.1rem; line-height: 1.55; }
+  .install-modal li { margin-bottom: 10px; }
+  .install-modal-close { width: 100%; min-height: 52px; background: var(--rose); color: #fff; border: none; border-radius: var(--radius); font-size: 1.05rem; font-weight: 700; cursor: pointer; }
 </style>
 
 </head>
@@ -1241,6 +1282,7 @@
     <button class="tab-btn" data-view="games">Games</button>
     <button class="tab-btn" data-view="memory">In Loving Memory</button>
     <button class="tab-btn" data-view="prayer">🙏 Prayer Requests</button>
+    <button type="button" class="install-btn" data-install-btn><span class="install-btn-title">📲 Add to Home Screen</span><span class="install-btn-sub">Put the reunion on your phone like an app</span></button>
   </nav>
   <nav class="tabs" aria-label="All sections">
     <button class="tab-btn active" data-view="home">Home</button>
@@ -1303,6 +1345,7 @@
           <button type="button" class="start-step" data-goto="shirts"><span class="step-num">3</span><span>Order a shirt if you want one</span></button>
           <button type="button" class="start-step" data-goto="schedule"><span class="step-num">4</span><span>Check the Schedule</span></button>
         </div>
+        <button type="button" class="install-btn" data-install-btn><span class="install-btn-title">📲 Add to Home Screen</span><span class="install-btn-sub">Put the reunion on your phone like an app</span></button>
       </div>
 
       <div class="edit-panel" id="editPanel">
@@ -1429,16 +1472,19 @@
     </div>
     <p class="muted-note">Everyone in the family can drop in photos here — old and new.</p>
     <div class="upload-panel">
-      <h3>Add a photo</h3>
+      <h3>Add photos</h3>
+      <div class="photo-meter"><span id="photoMeterText">… of 250 photos</span><div class="photo-meter-bar" aria-hidden="true"><span id="photoMeterFill"></span></div></div>
+      <p class="muted-note">Photos are shrunk in the app before uploading (max 1200px, about 600KB each) so the wall can hold up to 250. You can choose several at once. Tree and tribute photos don't count toward this limit.</p>
       <div class="field"><label for="photoName">Your name</label><input id="photoName" placeholder="Your name" autocomplete="name"></div>
       <div class="field"><label for="photoCaptionInput">Caption (optional)</label><input id="photoCaptionInput" placeholder="Who is in this photo?"></div>
       <p class="privacy-note">Anyone with the link can see photos and captions posted here. Please do not post sensitive private details.</p>
-      <button class="primary-btn" id="uploadBtn" type="button">Choose a photo</button>
-      <input type="file" id="fileInput" accept="image/*" style="display:none;">
+      <button class="primary-btn" id="uploadBtn" type="button">Choose photos</button>
+      <input type="file" id="fileInput" accept="image/*" multiple style="display:none;">
       <div class="upload-preview" id="photoPreviewWrap">
-        <img id="photoPreviewImg" alt="Preview of the photo you chose">
+        <div class="photo-preview-grid" id="photoPreviewGrid"></div>
+        <p class="upload-status" id="photoPreviewSummary" role="status" aria-live="polite"></p>
         <div class="upload-actions">
-          <button class="primary-btn" id="postPhotoBtn" type="button">Post photo</button>
+          <button class="primary-btn" id="postPhotoBtn" type="button">Post photos</button>
           <button class="link-btn" id="cancelPhotoBtn" type="button">Cancel</button>
         </div>
       </div>
@@ -1738,9 +1784,13 @@
 
 <a class="need-help" href="mailto:prattfamilyreunion27@gmail.com">Need help? Email committee</a>
 <button class="music-toggle" id="musicToggleBtn" aria-pressed="false" aria-label="Music off"><span class="icon" aria-hidden="true">▶</span><span id="musicLabel">Music off</span></button>
-<div class="yt-hidden-player"><div id="ytPlayerMain"></div></div>
-<div class="yt-hidden-player"><div id="ytPlayerMemory"></div></div>
-<script src="https://www.youtube.com/iframe_api"></script>
+<div class="music-player" id="musicPlayer" hidden>
+  <div class="music-player-head"><span id="musicTrackLabel">Main song</span><button id="musicPlayerClose" type="button" aria-label="Stop music">✕</button></div>
+  <div class="music-player-frame">
+    <div id="ytPlayerMainWrap"><div id="ytPlayerMain"></div></div>
+    <div id="ytPlayerMemoryWrap" hidden><div id="ytPlayerMemory"></div></div>
+  </div>
+</div>
 
 <script type="module">
 
@@ -2044,89 +2094,251 @@ function makeAssets() {
     }
   });
 
-  // ---------- Background music (global, auto-switches for In Loving Memory) ----------
+  // ---------- Background music (reliable loader, honest state) ----------
+  // Fix for silent failure + blocked autoplay: API and BOTH players are
+  // preloaded on page load (callback registered before script injection,
+  // already-loaded API detected) in real-size but invisible containers,
+  // so on tap playVideo() runs synchronously inside the tap gesture.
+  // Button only says "Music on" once YouTube reports PLAYING. If the
+  // browser still blocks autoplay, after ~8s the player briefly appears
+  // with a "Music ready — tap play" prompt; once PLAYING it hides again
+  // and music continues with no visible video. Error
+  // toast/reset is reserved for real player/API errors (retry once).
   var YT_MAIN_ID = 'nMpF6w8LaQg';
   var YT_MEMORY_ID = 'dtkbfkmW808';
-  var ytPlayerMain = null, ytPlayerMemory = null;
-  var ytMainReady = false, ytMemoryReady = false;
-  var musicPlaying = false;
-  var isMemoryTab = document.getElementById('view-memory') && document.getElementById('view-memory').classList.contains('active');
   var musicToggleBtn = document.getElementById('musicToggleBtn');
+  var musicPlayerEl = document.getElementById('musicPlayer');
+  var musicTrackLabel = document.getElementById('musicTrackLabel');
+  var isMemoryTab = document.getElementById('view-memory') && document.getElementById('view-memory').classList.contains('active');
+  var ytPlayers = { main: null, memory: null };
+  var ytReady = { main: false, memory: false };
+  var ytApiPromise = null;
+  var musicIntent = false;      // user wants music playing
+  var musicState = 'off';       // off | loading | ready | on | paused
+  var ytPlayerPromises = { main: null, memory: null };
+  var musicAttempt = 0;         // token so stale timers/promises are ignored
+  var musicTimer = null;
 
-  function activeYtPlayer() { return isMemoryTab ? ytPlayerMemory : ytPlayerMain; }
-  function inactiveYtPlayer() { return isMemoryTab ? ytPlayerMain : ytPlayerMemory; }
+  function activeKind() { return isMemoryTab ? 'memory' : 'main'; }
+  function trackName(kind) { return kind === 'memory' ? 'Memorial song' : 'Main song'; }
 
-  function playActiveTrack() {
-    var p = activeYtPlayer();
-    if (p && p.playVideo) p.playVideo();
-    var other = inactiveYtPlayer();
-    if (other && other.pauseVideo) other.pauseVideo();
+  function setMusicUI(state) {
+    musicState = state;
+    var label = state === 'on' ? 'Music on'
+      : state === 'loading' ? 'Loading music…'
+      : state === 'ready' ? 'Music ready — tap play'
+      : state === 'paused' ? 'Music paused' : 'Music off';
+    if (musicToggleBtn) {
+      musicToggleBtn.setAttribute('aria-pressed', state === 'on' ? 'true' : 'false');
+      musicToggleBtn.setAttribute('aria-label', label + ' (' + trackName(activeKind()) + ')');
+      musicToggleBtn.setAttribute('title', label + ' — ' + trackName(activeKind()));
+      var ml = document.getElementById('musicLabel');
+      if (ml) ml.textContent = label;
+      var icon = musicToggleBtn.querySelector('.icon');
+      if (icon) icon.textContent = state === 'on' ? '⏸' : '▶';
+    }
+    // Leonard: no visible video. Player shows ONLY for the tap-play
+    // prompt (autoplay blocked); hidden while loading/on/paused/off.
+    if (musicPlayerEl) musicPlayerEl.hidden = (state !== 'ready');
+    if (musicTrackLabel) musicTrackLabel.textContent = trackName(activeKind()) + (state === 'ready' ? ' — tap play on the player' : '');
+    var mainWrap = document.getElementById('ytPlayerMainWrap');
+    var memWrap = document.getElementById('ytPlayerMemoryWrap');
+    if (mainWrap) mainWrap.hidden = isMemoryTab;
+    if (memWrap) memWrap.hidden = !isMemoryTab;
   }
-  function pauseAllTracks() {
-    if (ytPlayerMain && ytPlayerMain.pauseVideo) ytPlayerMain.pauseVideo();
-    if (ytPlayerMemory && ytPlayerMemory.pauseVideo) ytPlayerMemory.pauseVideo();
+
+  function ensureYtApi() {
+    if (window.YT && window.YT.Player) return Promise.resolve();
+    if (ytApiPromise) return ytApiPromise;
+    ytApiPromise = new Promise(function (resolve, reject) {
+      var settled = false;
+      var prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () {
+        if (typeof prev === 'function') { try { prev(); } catch (e) {} }
+        if (!settled) { settled = true; resolve(); }
+      };
+      var script = document.createElement('script');
+      script.src = 'https://www.youtube.com/iframe_api';
+      script.onerror = function () {
+        if (!settled) { settled = true; ytApiPromise = null; reject(new Error('api-load')); }
+      };
+      document.head.appendChild(script);
+      setTimeout(function () {
+        if (!settled) {
+          if (window.YT && window.YT.Player) { settled = true; resolve(); }
+          else { settled = true; ytApiPromise = null; reject(new Error('api-timeout')); }
+        }
+      }, 12000);
+    });
+    return ytApiPromise;
+  }
+
+  function resetPlayerSlot(kind) {
+    var wrap = document.getElementById(kind === 'memory' ? 'ytPlayerMemoryWrap' : 'ytPlayerMainWrap');
+    var id = kind === 'memory' ? 'ytPlayerMemory' : 'ytPlayerMain';
+    if (ytPlayers[kind] && ytPlayers[kind].destroy) { try { ytPlayers[kind].destroy(); } catch (e) {} }
+    ytPlayers[kind] = null;
+    ytReady[kind] = false;
+    ytPlayerPromises[kind] = null;
+    if (wrap && !document.getElementById(id)) {
+      var d = document.createElement('div');
+      d.id = id;
+      wrap.appendChild(d);
+    }
+  }
+
+  function ensurePlayer(kind) {
+    if (ytPlayers[kind] && ytReady[kind]) return Promise.resolve(ytPlayers[kind]);
+    if (ytPlayerPromises[kind]) return ytPlayerPromises[kind];
+    ytPlayerPromises[kind] = ensureYtApi().then(function () {
+      if (ytPlayers[kind] && ytReady[kind]) return ytPlayers[kind];
+      return new Promise(function (resolve, reject) {
+        var settled = false;
+        var player = new window.YT.Player(kind === 'memory' ? 'ytPlayerMemory' : 'ytPlayerMain', {
+          width: 240, height: 135,
+          videoId: kind === 'memory' ? YT_MEMORY_ID : YT_MAIN_ID,
+          playerVars: { controls: 1, disablekb: 0, playsinline: 1, rel: 0 },
+          events: {
+            onReady: function () {
+              ytReady[kind] = true;
+              if (!settled) { settled = true; resolve(player); }
+            },
+            onStateChange: function (e) { onMusicStateChange(kind, e); },
+            onError: function (e) {
+              if (!settled) { settled = true; reject(new Error('player-error-' + (e && e.data))); }
+              else onMusicError(kind, e && e.data);
+            }
+          }
+        });
+        ytPlayers[kind] = player;
+        setTimeout(function () {
+          if (!settled) { settled = true; reject(new Error('player-timeout')); }
+        }, 12000);
+      });
+    });
+    // A failed preload must not poison later taps: clear slot for retry.
+    ytPlayerPromises[kind].catch(function () {
+      if (!ytReady[kind]) resetPlayerSlot(kind);
+    });
+    return ytPlayerPromises[kind];
+  }
+
+  function clearMusicTimer() {
+    if (musicTimer) { clearTimeout(musicTimer); musicTimer = null; }
+  }
+
+  function stopMusic(silent) {
+    musicIntent = false;
+    musicAttempt++;
+    clearMusicTimer();
+    ['main', 'memory'].forEach(function (kind) {
+      if (ytPlayers[kind] && ytPlayers[kind].pauseVideo) { try { ytPlayers[kind].pauseVideo(); } catch (e) {} }
+    });
+    setMusicUI('off');
+  }
+
+  function failMusic(kind, isRetry, reason) {
+    if (!musicIntent) return;
+    if (!isRetry) {
+      resetPlayerSlot(kind);
+      playMusic(kind, true);
+      return;
+    }
+    var msg = (reason === 101 || reason === 150)
+      ? 'Couldn\'t play ' + trackName(kind).toLowerCase() + ' — the video owner has disabled embedding'
+      : (reason === 100)
+        ? 'Couldn\'t play ' + trackName(kind).toLowerCase() + ' — that video is no longer available'
+        : 'Couldn\'t load the music — please check your connection and tap Music again';
+    stopMusic(true);
+    showToast(msg);
+  }
+
+  function onMusicError(kind, code) {
+    if (!musicIntent || kind !== activeKind()) return;
+    clearMusicTimer();
+    failMusic(kind, musicAttemptRetry, code);
+  }
+
+  var musicAttemptRetry = false;
+
+  function onMusicStateChange(kind, e) {
+    if (!window.YT || !e) return;
+    var S = window.YT.PlayerState;
+    if (e.data === S.PLAYING) {
+      if (kind === activeKind() && musicIntent) {
+        clearMusicTimer();
+        setMusicUI('on');
+      }
+    } else if (e.data === S.BUFFERING) {
+      if (kind === activeKind() && musicIntent && musicState === 'loading') setMusicUI('loading');
+    } else if (e.data === S.PAUSED || e.data === S.CUED) {
+      if (kind === activeKind() && musicIntent && musicState === 'on') setMusicUI('paused');
+      else if (kind === activeKind() && musicIntent && musicState === 'ready') setMusicUI('ready');
+    } else if (e.data === S.ENDED) {
+      if (kind === activeKind()) stopMusic(true);
+    }
+  }
+
+  function tryPlayNow(kind) {
+    // Synchronous play inside the tap/tab-click gesture: preloaded player
+    // exists, so unmuted playback is allowed instead of being blocked as
+    // autoplay. Safe no-op if the player is not ready yet (intent queued).
+    var player = ytPlayers[kind];
+    if (!player || !player.playVideo) return false;
+    try { player.unMute(); } catch (e) {}
+    try { player.setVolume(100); } catch (e) {}
+    try { player.playVideo(); return true; } catch (e) { return false; }
+  }
+
+  function playMusic(kind, isRetry) {
+    var attempt = ++musicAttempt;
+    musicAttemptRetry = !!isRetry;
+    setMusicUI('loading');
+    clearMusicTimer();
+    musicTimer = setTimeout(function () {
+      if (attempt !== musicAttempt || !musicIntent || musicState === 'on') return;
+      // Blocked-autoplay fallback: a cued/paused player is one tap from
+      // playing, so keep it visible with a tap-play prompt. Never destroy
+      // it or show a connection error. Only a missing player is a failure.
+      if (ytPlayers[kind]) setMusicUI('ready');
+      else failMusic(kind, isRetry, 'timeout');
+    }, 8000);
+    var other = kind === 'memory' ? 'main' : 'memory';
+    if (ytPlayers[other] && ytPlayers[other].pauseVideo) { try { ytPlayers[other].pauseVideo(); } catch (e) {} }
+    tryPlayNow(kind);
+    ensurePlayer(kind).then(function (player) {
+      if (attempt !== musicAttempt || !musicIntent) return;
+      if (musicState !== 'on') tryPlayNow(kind);
+    }).catch(function (err) {
+      if (attempt !== musicAttempt || !musicIntent) return;
+      clearMusicTimer();
+      var m = /player-error-(\d+)/.exec(String(err && err.message || ''));
+      failMusic(kind, isRetry, m ? Number(m[1]) : 'load');
+    });
   }
 
   function onActiveViewChanged(name) {
     isMemoryTab = (name === 'memory');
-    if (musicPlaying) playActiveTrack();
+    if (musicIntent) playMusic(activeKind(), false);
+    else setMusicUI(musicState);
   }
 
   if (musicToggleBtn) {
     musicToggleBtn.addEventListener('click', function () {
-      musicPlaying = !musicPlaying;
-      musicToggleBtn.setAttribute('aria-pressed', musicPlaying ? 'true' : 'false');
-      musicToggleBtn.setAttribute('aria-label', musicPlaying ? 'Music on' : 'Music off');
-      var musicLabel = document.getElementById('musicLabel');
-      if (musicLabel) musicLabel.textContent = musicPlaying ? 'Music on' : 'Music off';
-      if (musicPlaying) {
-        playActiveTrack();
-        musicToggleBtn.querySelector('.icon').textContent = '⏸';
-      } else {
-        pauseAllTracks();
-        musicToggleBtn.querySelector('.icon').textContent = '▶';
-      }
+      if (musicIntent) { stopMusic(true); return; }
+      musicIntent = true;
+      tryPlayNow(activeKind());
+      playMusic(activeKind(), false);
     });
   }
-
-  // Loaded by the YouTube IFrame API once it's ready (see the script tag near the bottom of <head>/<body>).
-  function onYtPlayerError(label) {
-    return function (e) {
-      // 101 / 150 = the video's owner has disabled embedding elsewhere — very
-      // common on official label uploads. 100 = video removed or private.
-      var code = e && e.data;
-      var reason = (code === 101 || code === 150) ? 'the video owner has disabled embedding'
-        : (code === 100) ? 'that video is no longer available'
-        : 'it could not be loaded';
-      showToast('Couldn\'t play ' + label + ' — ' + reason);
-      musicPlaying = false;
-      if (musicToggleBtn) {
-        musicToggleBtn.querySelector('.icon').textContent = '▶';
-        musicToggleBtn.setAttribute('aria-pressed', 'false');
-        musicToggleBtn.setAttribute('aria-label', 'Music off');
-        var ml = document.getElementById('musicLabel'); if (ml) ml.textContent = 'Music off';
-      }
-    };
-  }
-
-  window.onYouTubeIframeAPIReady = function () {
-    ytPlayerMain = new YT.Player('ytPlayerMain', {
-      videoId: YT_MAIN_ID,
-      playerVars: { controls: 0, disablekb: 1, playsinline: 1 },
-      events: {
-        onReady: function () { ytMainReady = true; },
-        onError: onYtPlayerError('the main song')
-      }
-    });
-    ytPlayerMemory = new YT.Player('ytPlayerMemory', {
-      videoId: YT_MEMORY_ID,
-      playerVars: { controls: 0, disablekb: 1, playsinline: 1 },
-      events: {
-        onReady: function () { ytMemoryReady = true; },
-        onError: onYtPlayerError('the memorial song')
-      }
-    });
-  };
+  var musicPlayerClose = document.getElementById('musicPlayerClose');
+  if (musicPlayerClose) musicPlayerClose.addEventListener('click', function () { stopMusic(true); });
+  setMusicUI('off');
+  // Preload API + both players now (invisible, real size) so the Music tap
+  // can play synchronously inside the user gesture. Failures are silent
+  // here; a later tap retries through ensurePlayer.
+  ensurePlayer('main').catch(function () {});
+  ensurePlayer('memory').catch(function () {});
 
   // ---------- Video greetings ----------
   var VIDEO_MAX_BYTES = 100 * 1024 * 1024; // 100MB, Cloudinary free unsigned upload cap
@@ -2223,66 +2435,296 @@ function makeAssets() {
     });
   }
 
+  // ---------- Photo compression (Untouchables-style, in-browser) ----------
+  // Shrink before upload: max 1200px, JPEG, target <=600KB. Photos still
+  // go to the existing photo service; no billing/backend change.
+  var PHOTO_MAX_DIM = 1200;
+  var PHOTO_MAX_BYTES = 600 * 1024;
+  var PHOTO_WALL_CAP = 250;
+  var photoWallCount = null;
+  var compressCache = (typeof WeakMap !== 'undefined') ? new WeakMap() : null;
+
+  function formatBytes(n) {
+    if (!n && n !== 0) return '';
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return Math.round(n / 1024) + ' KB';
+    return (n / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  function decodeImageFile(file) {
+    if (window.createImageBitmap) {
+      return createImageBitmap(file, { imageOrientation: 'from-image' }).catch(function () {
+        return createImageBitmap(file);
+      });
+    }
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('decode')); };
+      img.src = url;
+    });
+  }
+
+  function canvasToJpeg(canvas, quality) {
+    return new Promise(function (resolve) {
+      if (canvas.toBlob) canvas.toBlob(function (b) { resolve(b); }, 'image/jpeg', quality);
+      else resolve(null);
+    });
+  }
+
+  async function compressImageFile(file) {
+    if (!file || !/^image\//.test(file.type || '')) {
+      throw new Error('That file is not a photo we can read. Please choose a JPG or PNG photo.');
+    }
+    var bitmap;
+    try {
+      bitmap = await decodeImageFile(file);
+    } catch (e) {
+      throw new Error('This browser could not open that photo (some HEIC photos do this). Please choose a JPG or PNG version.');
+    }
+    var srcW = bitmap.width, srcH = bitmap.height;
+    if (!srcW || !srcH) throw new Error('This browser could not open that photo. Please choose a JPG or PNG version.');
+    var scale = Math.min(1, PHOTO_MAX_DIM / Math.max(srcW, srcH));
+    var blob = null, outW = 0, outH = 0;
+    for (var attempt = 0; attempt < 6; attempt++) {
+      outW = Math.max(1, Math.round(srcW * scale));
+      outH = Math.max(1, Math.round(srcH * scale));
+      var canvas = document.createElement('canvas');
+      canvas.width = outW; canvas.height = outH;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, outW, outH);
+      ctx.drawImage(bitmap, 0, 0, outW, outH);
+      var qualities = [0.82, 0.72, 0.62, 0.52, 0.42];
+      blob = null;
+      for (var q = 0; q < qualities.length; q++) {
+        blob = await canvasToJpeg(canvas, qualities[q]);
+        if (blob && blob.size <= PHOTO_MAX_BYTES) break;
+      }
+      if (blob && blob.size <= PHOTO_MAX_BYTES) break;
+      if (Math.max(outW, outH) <= 480) break;
+      scale *= 0.85;
+    }
+    if (bitmap.close) { try { bitmap.close(); } catch (e) {} }
+    if (!blob) throw new Error('Could not shrink that photo. Please try a JPG or PNG version.');
+    var baseName = (file.name || 'photo').replace(/\.[^.]+$/, '') || 'photo';
+    var outFile;
+    try {
+      outFile = new File([blob], baseName + '.jpg', { type: 'image/jpeg' });
+    } catch (e) {
+      outFile = blob;
+    }
+    return {
+      file: outFile,
+      originalSize: file.size,
+      compressedSize: blob.size,
+      width: outW,
+      height: outH
+    };
+  }
+
+  function compressImageCached(file) {
+    if (compressCache && compressCache.has(file)) return compressCache.get(file);
+    var promise = compressImageFile(file);
+    if (compressCache) compressCache.set(file, promise);
+    return promise;
+  }
+
+  function updatePhotoMeter() {
+    var text = document.getElementById('photoMeterText');
+    var fill = document.getElementById('photoMeterFill');
+    var btn = document.getElementById('uploadBtn');
+    if (photoWallCount === null) {
+      if (text) text.textContent = '… of ' + PHOTO_WALL_CAP + ' photos';
+      return;
+    }
+    if (text) text.textContent = photoWallCount + ' of ' + PHOTO_WALL_CAP + ' photos';
+    if (fill) fill.style.width = Math.min(100, Math.round(photoWallCount / PHOTO_WALL_CAP * 100)) + '%';
+    if (btn) {
+      var full = photoWallCount >= PHOTO_WALL_CAP;
+      btn.disabled = full;
+      btn.textContent = full ? 'Photo wall is full (' + PHOTO_WALL_CAP + ')' : 'Choose photos';
+    }
+  }
+
   // ---------- Photos ----------
   var photoGrid = document.getElementById('photoGrid');
   var photoEmpty = document.getElementById('photoEmpty');
   var uploadBtn = document.getElementById('uploadBtn');
   var fileInput = document.getElementById('fileInput');
+  var pendingPhotos = []; // {id, compressed, url, status, error}
+  var pendingSeq = 0;
+  var photoPosting = false;
 
-  var pendingPhotoFile = null;
-  var pendingPhotoUrl = null;
-  function clearPendingPhoto() {
-    pendingPhotoFile = null;
-    if (pendingPhotoUrl) { try { URL.revokeObjectURL(pendingPhotoUrl); } catch (e) {} pendingPhotoUrl = null; }
+  function renderPendingPhotos() {
     var wrap = document.getElementById('photoPreviewWrap');
-    if (wrap) wrap.classList.remove('open');
-    var img = document.getElementById('photoPreviewImg');
-    if (img) img.removeAttribute('src');
-    fileInput.value = '';
+    var grid = document.getElementById('photoPreviewGrid');
+    var summary = document.getElementById('photoPreviewSummary');
+    var postBtn = document.getElementById('postPhotoBtn');
+    if (!wrap || !grid) return;
+    grid.innerHTML = '';
+    var totalOrig = 0, totalComp = 0;
+    pendingPhotos.forEach(function (item) {
+      totalOrig += item.compressed.originalSize;
+      totalComp += item.compressed.compressedSize;
+      var card = document.createElement('div');
+      card.className = 'photo-preview-card' + (item.status === 'failed' ? ' failed' : '');
+      var img = document.createElement('img');
+      img.src = item.url;
+      img.alt = 'Preview of a photo you chose';
+      card.appendChild(img);
+      var remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'remove-photo-btn';
+      remove.textContent = '✕';
+      remove.setAttribute('aria-label', 'Remove this photo');
+      remove.disabled = photoPosting;
+      remove.addEventListener('click', function () {
+        try { URL.revokeObjectURL(item.url); } catch (e) {}
+        pendingPhotos = pendingPhotos.filter(function (x) { return x.id !== item.id; });
+        renderPendingPhotos();
+      });
+      card.appendChild(remove);
+      var note = document.createElement('div');
+      note.className = 'size-note';
+      note.textContent = formatBytes(item.compressed.originalSize) + ' → ' + formatBytes(item.compressed.compressedSize) +
+        (item.status === 'failed' ? ' — failed, tap Post to retry' : item.status === 'uploading' ? ' — uploading…' : '');
+      card.appendChild(note);
+      grid.appendChild(card);
+    });
+    wrap.classList.toggle('open', pendingPhotos.length > 0);
+    if (summary) {
+      summary.textContent = pendingPhotos.length
+        ? pendingPhotos.length + (pendingPhotos.length === 1 ? ' photo' : ' photos') + ' ready · ' +
+          formatBytes(totalOrig) + ' shrunk to ' + formatBytes(totalComp) +
+          '. Check your name and caption, then tap Post.'
+        : '';
+    }
+    if (postBtn) {
+      var failed = pendingPhotos.filter(function (x) { return x.status === 'failed'; }).length;
+      postBtn.textContent = failed && failed === pendingPhotos.length
+        ? 'Retry ' + failed + (failed === 1 ? ' photo' : ' photos')
+        : 'Post ' + pendingPhotos.length + (pendingPhotos.length === 1 ? ' photo' : ' photos');
+      postBtn.disabled = photoPosting || pendingPhotos.length === 0;
+    }
   }
+
+  function clearPendingPhotos() {
+    pendingPhotos.forEach(function (item) { try { URL.revokeObjectURL(item.url); } catch (e) {} });
+    pendingPhotos = [];
+    fileInput.value = '';
+    renderPendingPhotos();
+  }
+
   uploadBtn.addEventListener('click', function () {
     if (!assetsNS) { showToast('Photo uploads unavailable right now'); return; }
+    if (photoWallCount !== null && photoWallCount >= PHOTO_WALL_CAP) {
+      showToast('Photo wall is full (' + PHOTO_WALL_CAP + ' photos)');
+      return;
+    }
     fileInput.click();
   });
-  fileInput.addEventListener('change', function () {
-    var file = fileInput.files && fileInput.files[0];
+
+  fileInput.addEventListener('change', async function () {
+    var files = Array.prototype.slice.call(fileInput.files || []);
     var status = document.getElementById('photoUploadStatus');
-    if (!file) return;
-    pendingPhotoFile = file;
-    if (pendingPhotoUrl) { try { URL.revokeObjectURL(pendingPhotoUrl); } catch (e) {} }
-    pendingPhotoUrl = URL.createObjectURL(file);
-    document.getElementById('photoPreviewImg').src = pendingPhotoUrl;
-    document.getElementById('photoPreviewWrap').classList.add('open');
-    status.textContent = 'Preview ready. Check your name and caption, then tap Post photo.';
+    fileInput.value = '';
+    if (!files.length) return;
+    var remaining = photoWallCount === null ? PHOTO_WALL_CAP : PHOTO_WALL_CAP - photoWallCount - pendingPhotos.length;
+    if (remaining <= 0) {
+      status.textContent = 'Photo wall is full (' + PHOTO_WALL_CAP + ' photos) — no more can be added right now.';
+      return;
+    }
+    var overflow = 0;
+    if (files.length > remaining) {
+      overflow = files.length - remaining;
+      files = files.slice(0, remaining);
+    }
+    var errors = [];
+    for (var i = 0; i < files.length; i++) {
+      status.textContent = 'Preparing photo ' + (i + 1) + ' of ' + files.length + ' (shrinking it in the app)…';
+      try {
+        var compressed = await compressImageCached(files[i]);
+        pendingPhotos.push({
+          id: ++pendingSeq,
+          compressed: compressed,
+          url: URL.createObjectURL(compressed.file),
+          status: 'ready',
+          error: ''
+        });
+        renderPendingPhotos();
+      } catch (e) {
+        errors.push((files[i].name || 'A photo') + ': ' + (e && e.message ? e.message : 'could not be read.'));
+      }
+    }
+    var msg = '';
+    if (pendingPhotos.length) msg = 'Preview ready. Check your name and caption, then tap Post.';
+    if (overflow) msg += ' Only ' + remaining + ' more ' + (remaining === 1 ? 'photo fits' : 'photos fit') + ' on the wall, so ' + overflow + ' extra ' + (overflow === 1 ? 'photo was' : 'photos were') + ' left out.';
+    if (errors.length) msg += ' ' + errors.join(' ');
+    status.textContent = msg.trim();
+    renderPendingPhotos();
   });
+
   document.getElementById('cancelPhotoBtn').addEventListener('click', function () {
-    clearPendingPhoto();
+    if (photoPosting) return;
+    clearPendingPhotos();
     document.getElementById('photoUploadStatus').textContent = 'Cancelled — nothing was posted.';
   });
+
   document.getElementById('postPhotoBtn').addEventListener('click', async function () {
     var status = document.getElementById('photoUploadStatus');
-    if (!pendingPhotoFile) { status.textContent = 'Choose a photo first.'; return; }
+    if (photoPosting) return;
+    var toPost = pendingPhotos.filter(function (x) { return x.status !== 'done'; });
+    if (!toPost.length) { status.textContent = 'Choose photos first.'; return; }
     if (!assetsNS || !dbNS) { status.textContent = 'Uploads unavailable right now — try again in a moment.'; return; }
+    if (photoWallCount !== null && photoWallCount + toPost.length > PHOTO_WALL_CAP) {
+      status.textContent = 'Only ' + Math.max(0, PHOTO_WALL_CAP - photoWallCount) + ' more photos fit on the wall (' + PHOTO_WALL_CAP + ' total). Remove some and try again.';
+      return;
+    }
     var name = document.getElementById('photoName').value.trim();
     var caption = document.getElementById('photoCaptionInput').value.trim();
     if (!name) { status.textContent = 'Add your name first.'; document.getElementById('photoName').focus(); return; }
-    var postBtn = document.getElementById('postPhotoBtn');
-    postBtn.disabled = true; uploadBtn.disabled = true;
-    status.textContent = 'Uploading… please keep this page open.';
-    try {
-      var asset = await assetsNS.upload(pendingPhotoFile);
-      await dbNS.collection('photos').add({
-        assetId: asset.id, url: asset.url, uploader: name, caption: caption, ts: Date.now()
-      });
-      status.textContent = 'Photo posted. Thank you!';
-      showToast('Photo added');
+    photoPosting = true;
+    uploadBtn.disabled = true;
+    renderPendingPhotos();
+    var doneCount = 0;
+    var failedItems = [];
+    for (var i = 0; i < toPost.length; i++) {
+      var item = toPost[i];
+      item.status = 'uploading';
+      status.textContent = 'Uploading ' + (i + 1) + ' of ' + toPost.length + '… please keep this page open.';
+      renderPendingPhotos();
+      try {
+        var asset = await assetsNS.upload(item.compressed.file);
+        await dbNS.collection('photos').add({
+          assetId: asset.id, url: asset.url, uploader: name, caption: caption, ts: Date.now() + i
+        });
+        item.status = 'done';
+        doneCount++;
+      } catch (e) {
+        item.status = 'failed';
+        failedItems.push(item);
+      }
+      renderPendingPhotos();
+    }
+    // Succeeded photos leave the preview so a retry can never duplicate them.
+    pendingPhotos = pendingPhotos.filter(function (x) { return x.status !== 'done'; });
+    photoPosting = false;
+    uploadBtn.disabled = false;
+    updatePhotoMeter();
+    renderPendingPhotos();
+    if (doneCount && !failedItems.length) {
+      status.textContent = doneCount === 1 ? 'Photo posted. Thank you!' : doneCount + ' photos posted. Thank you!';
+      showToast(doneCount === 1 ? 'Photo added' : doneCount + ' photos added');
       document.getElementById('photoCaptionInput').value = '';
-      clearPendingPhoto();
-    } catch (e) {
-      status.textContent = 'Upload failed — nothing was posted. Please try again.';
+    } else if (doneCount && failedItems.length) {
+      status.textContent = doneCount + ' posted, ' + failedItems.length + ' failed and still shown above. Tap Retry to try only the failed ' + (failedItems.length === 1 ? 'photo' : 'photos') + ' again — posted ones will not duplicate.';
+      showToast('Some photos failed — retry is ready');
+    } else {
+      status.textContent = 'Upload failed — nothing was posted. The photos are still shown above; tap Retry to try again.';
       showToast('Upload failed — try again');
     }
-    postBtn.disabled = false; uploadBtn.disabled = false;
   });
 
   function getStoredName() {
@@ -2302,6 +2744,8 @@ function makeAssets() {
   }
 
   function renderPhotos(docs) {
+    photoWallCount = (docs || []).length;
+    updatePhotoMeter();
     photoGrid.innerHTML = '';
     if (!docs || docs.length === 0) {
       photoEmpty.style.display = 'block';
@@ -2929,9 +3373,12 @@ function makeAssets() {
     var file = fileInputEl.files && fileInputEl.files[0];
     if (file && assetsNS) {
       try {
-        var asset = await assetsNS.upload(file);
+        var compressedTree = await compressImageCached(file);
+        var asset = await assetsNS.upload(compressedTree.file);
         photoUrl = asset.url;
-      } catch (e) { /* photo optional — continue without it */ }
+      } catch (e) {
+        showToast('Photo could not be added — saving without it. ' + (e && e.message ? e.message : ''));
+      }
     }
 
     var payload = {
@@ -3449,9 +3896,12 @@ function makeAssets() {
     var file = fileEl.files && fileEl.files[0];
     if (file && assetsNS) {
       try {
-        var asset = await assetsNS.upload(file);
+        var compressedMm = await compressImageCached(file);
+        var asset = await assetsNS.upload(compressedMm.file);
         photoUrl = asset.url;
-      } catch (e) { /* photo optional */ }
+      } catch (e) {
+        showToast('Photo could not be added — saving without it. ' + (e && e.message ? e.message : ''));
+      }
     }
 
     var payload = {
@@ -3531,6 +3981,22 @@ function makeAssets() {
         grid.appendChild(card);
       });
   }
+
+  ['tpPhotoFile', 'mmPhotoFile'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('change', async function () {
+      var f = el.files && el.files[0];
+      if (!f) return;
+      try {
+        var c = await compressImageCached(f);
+        showToast('Photo ready: ' + formatBytes(c.originalSize) + ' → ' + formatBytes(c.compressedSize));
+      } catch (e) {
+        showToast(e && e.message ? e.message : 'That photo could not be read.');
+        el.value = '';
+      }
+    });
+  });
 
   renderSuperlativesShell();
   renderTriviaCard();
@@ -3683,6 +4149,120 @@ function makeAssets() {
   }
 
   init();
+})();
+</script>
+
+<div class="install-modal-overlay" id="installModalOverlay">
+  <div class="install-modal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <h3 id="installModalTitle">Add to Home Screen</h3>
+    <ol id="installModalSteps"></ol>
+    <button type="button" class="install-modal-close" id="installModalClose">Got it</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var deferredPrompt = null;
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-install-btn]'));
+  var overlay = document.getElementById('installModalOverlay');
+  var stepsEl = document.getElementById('installModalSteps');
+  var closeBtn = document.getElementById('installModalClose');
+  var lastFocus = null;
+
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function () { t.classList.remove('show'); }, 3200);
+  }
+
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+           window.navigator.standalone === true;
+  }
+  function isIOS() {
+    return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  function markAdded() {
+    buttons.forEach(function (b) {
+      b.querySelector('.install-btn-title').textContent = 'Added to Home Screen ✓';
+      b.querySelector('.install-btn-sub').textContent = 'Open the reunion from your Home Screen anytime';
+      b.disabled = true;
+      b.style.opacity = '0.75';
+    });
+  }
+  if (isStandalone()) markAdded();
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+  window.addEventListener('appinstalled', function () {
+    deferredPrompt = null;
+    markAdded();
+    toast('Added to Home Screen ✓');
+  });
+
+  function openModal(steps) {
+    stepsEl.innerHTML = '';
+    steps.forEach(function (step) {
+      var li = document.createElement('li');
+      li.textContent = step;
+      stepsEl.appendChild(li);
+    });
+    lastFocus = document.activeElement;
+    overlay.classList.add('open');
+    closeBtn.focus();
+  }
+  function closeModal() {
+    overlay.classList.remove('open');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  closeBtn.addEventListener('click', closeModal);
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && overlay.classList.contains('open')) closeModal();
+  });
+
+  function onInstallTap() {
+    if (isStandalone()) { toast('Already on your Home Screen ✓'); return; }
+    if (deferredPrompt) {
+      var promptEvent = deferredPrompt;
+      deferredPrompt = null;
+      promptEvent.prompt();
+      promptEvent.userChoice.then(function (choice) {
+        if (choice && choice.outcome === 'accepted') {
+          toast('Adding to your Home Screen…');
+        } else {
+          toast('No problem — tap Add to Home Screen anytime');
+        }
+      }).catch(function () { /* stay quiet */ });
+      return;
+    }
+    if (isIOS()) {
+      openModal([
+        'Tap the Share button at the bottom of Safari (the square with an arrow pointing up).',
+        'Scroll down and tap "Add to Home Screen".',
+        'Tap "Add" in the top corner. The reunion will sit on your Home Screen like an app.'
+      ]);
+    } else {
+      openModal([
+        'Tap the ⋮ menu in the top corner of your browser.',
+        'Tap "Install app" or "Add to Home screen".',
+        'Tap "Install" or "Add". The reunion will sit on your Home Screen like an app.'
+      ]);
+    }
+  }
+  buttons.forEach(function (b) { b.addEventListener('click', onInstallTap); });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').catch(function () { /* no error shown to family */ });
+    });
+  }
 })();
 </script>
 </body>
